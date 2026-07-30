@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard - CityFix{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Header -->
+<div class="p-4 mb-4 text-white rounded-3"
+     style="background: linear-gradient(135deg, #1a237e, #3949ab);">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h3 class="fw-bold mb-1">
+                👋 Welcome, {{ user.get_full_name|default:user.username }}!
+            </h3>
+            <p class="mb-0 opacity-75">
+                <i class="fas fa-envelope me-1"></i>{{ user.email }}
+                &nbsp;|&nbsp;
+                <i class="fas fa-user me-1"></i>@{{ user.username }}
+            </p>
+        </div>
+        <div>
+            <a href="/citizen/edit-profile/"
+               class="btn btn-light btn-sm me-2">
+                <i class="fas fa-edit me-1"></i>Edit Profile
+            </a>
+            <a href="/issues/report/"
+               class="btn btn-warning btn-sm">
+                <i class="fas fa-plus me-1"></i>Report Issue
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card text-center p-3 h-100"
+             style="border-top: 4px solid #3949ab;">
+            <i class="fas fa-clipboard-list fa-2x text-primary mb-2"></i>
+            <h2 class="fw-bold text-primary">{{ total }}</h2>
+            <p class="text-muted small mb-0">Total Reported</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card text-center p-3 h-100"
+             style="border-top: 4px solid #f44336;">
+            <i class="fas fa-clock fa-2x text-danger mb-2"></i>
+            <h2 class="fw-bold text-danger">{{ pending }}</h2>
+            <p class="text-muted small mb-0">Pending</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card text-center p-3 h-100"
+             style="border-top: 4px solid #ff9800;">
+            <i class="fas fa-spinner fa-2x text-warning mb-2"></i>
+            <h2 class="fw-bold text-warning">{{ in_progress }}</h2>
+            <p class="text-muted small mb-0">In Progress</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card text-center p-3 h-100"
+             style="border-top: 4px solid #4caf50;">
+            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+            <h2 class="fw-bold text-success">{{ resolved }}</h2>
+            <p class="text-muted small mb-0">Resolved</p>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Bar -->
+{% if total > 0 %}
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3">
+        <i class="fas fa-chart-bar me-2 text-primary"></i>
+        Your Issues Progress
+    </h5>
+    <div class="progress" style="height: 25px; border-radius: 15px;">
+        {% if pending > 0 %}
+        <div class="progress-bar bg-danger"
+             style="width: {% widthratio pending total 100 %}%">
+            🔴 {{ pending }} Pending
+        </div>
+        {% endif %}
+        {% if in_progress > 0 %}
+        <div class="progress-bar bg-warning"
+             style="width: {% widthratio in_progress total 100 %}%">
+            🟡 {{ in_progress }}
+        </div>
+        {% endif %}
+        {% if resolved > 0 %}
+        <div class="progress-bar bg-success"
+             style="width: {% widthratio resolved total 100 %}%">
+            🟢 {{ resolved }} Resolved
+        </div>
+        {% endif %}
+    </div>
+    <div class="d-flex justify-content-between mt-2">
+        <small class="text-danger">🔴 Pending: {{ pending }}</small>
+        <small class="text-warning">🟡 In Progress: {{ in_progress }}</small>
+        <small class="text-success">🟢 Resolved: {{ resolved }}</small>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Issues -->
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">
+            <i class="fas fa-history me-2 text-primary"></i>
+            Recent Issues
+        </h5>
+        <a href="/issues/my-issues/"
+           class="btn btn-outline-primary btn-sm">
+            View All
+        </a>
+    </div>
+
+    {% if recent_issues %}
+        {% for issue in recent_issues %}
+        <div class="d-flex justify-content-between align-items-center
+                    p-3 mb-2 rounded"
+             style="background: #f8f9fa;">
+            <div>
+                <h6 class="fw-bold mb-1">{{ issue.title }}</h6>
+                <small class="text-muted">
+                    <i class="fas fa-tag me-1"></i>{{ issue.category }}
+                    &nbsp;|&nbsp;
+                    <i class="fas fa-calendar me-1"></i>
+                    {{ issue.created_at|date:"M d, Y" }}
+                </small>
+            </div>
+            <div class="d-flex align-items-center">
+                {% if issue.status == 'pending' %}
+                    <span class="badge bg-danger me-2">🔴 Pending</span>
+                {% elif issue.status == 'in_progress' %}
+                    <span class="badge bg-warning text-dark me-2">
+                        🟡 In Progress
+                    </span>
+                {% else %}
+                    <span class="badge bg-success me-2">🟢 Resolved</span>
+                {% endif %}
+                <a href="/issues/{{ issue.id }}/"
+                   class="btn btn-sm btn-outline-primary">
+                    View
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <h6 class="text-muted">No issues reported yet!</h6>
+            <a href="/issues/report/" class="btn btn-primary btn-sm mt-2">
+                <i class="fas fa-plus me-1"></i>Report First Issue
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

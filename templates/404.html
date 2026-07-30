@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found - CityFix{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <div class="mb-4">
+        <i class="fas fa-map-marker-alt fa-5x text-primary mb-3"></i>
+        <h1 class="display-1 fw-bold text-primary">404</h1>
+        <h3 class="fw-bold text-muted">Page Not Found!</h3>
+        <p class="text-muted lead">
+            Oops! The page you're looking for doesn't exist.
+        </p>
+    </div>
+    <div class="d-flex gap-3 justify-content-center">
+        <a href="/" class="btn btn-primary btn-lg">
+            <i class="fas fa-home me-2"></i>Go Home
+        </a>
+        <a href="/issues/report/" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-plus me-2"></i>Report Issue
+        </a>
+    </div>
+</div>
+{% endblock %}

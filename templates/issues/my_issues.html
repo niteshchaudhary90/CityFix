@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}My Issues - CityFix{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-primary">
+        <i class="fas fa-list me-2"></i>My Reported Issues
+    </h3>
+    <a href="/issues/report/" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Report New Issue
+    </a>
+</div>
+
+<!-- Filter Buttons -->
+<div class="mb-4">
+    <a href="/issues/my-issues/"
+       class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %} me-2">
+        All ({{ total }})
+    </a>
+    <a href="/issues/my-issues/?status=pending"
+       class="btn btn-sm {% if status_filter == 'pending' %}btn-danger{% else %}btn-outline-danger{% endif %} me-2">
+        🔴 Pending
+    </a>
+    <a href="/issues/my-issues/?status=in_progress"
+       class="btn btn-sm {% if status_filter == 'in_progress' %}btn-warning{% else %}btn-outline-warning{% endif %} me-2">
+        🟡 In Progress
+    </a>
+    <a href="/issues/my-issues/?status=resolved"
+       class="btn btn-sm {% if status_filter == 'resolved' %}btn-success{% else %}btn-outline-success{% endif %}">
+        🟢 Resolved
+    </a>
+</div>
+
+{% if issues %}
+    {% for issue in issues %}
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+            <div class="row align-items-center">
+
+                <!-- Photo -->
+                {% if issue.photo %}
+                <div class="col-md-2">
+                    <img src="{{ issue.photo.url }}"
+                         class="img-fluid rounded"
+                         style="height:80px;
+                                width:100%;
+                                object-fit:cover;">
+                </div>
+                {% endif %}
+
+                <!-- Details -->
+                <div class="col-md-{% if issue.photo %}7{% else %}9{% endif %}">
+                    <h5 class="fw-bold mb-1">{{ issue.title }}</h5>
+                    <p class="text-muted small mb-1">
+                        <i class="fas fa-tag me-1"></i>{{ issue.category }}
+                        &nbsp;|&nbsp;
+                        <i class="fas fa-clock me-1"></i>
+                        {{ issue.created_at|date:"M d, Y" }}
+                    </p>
+                    <p class="text-muted small mb-0">
+                        {{ issue.description|truncatechars:100 }}
+                    </p>
+                </div>
+
+                <!-- Status + Button -->
+                <div class="col-md-3 text-end">
+                    {% if issue.status == 'pending' %}
+                        <span class="badge bg-danger mb-2 d-block">
+                            🔴 Pending
+                        </span>
+                    {% elif issue.status == 'in_progress' %}
+                        <span class="badge bg-warning text-dark mb-2 d-block">
+                            🟡 In Progress
+                        </span>
+                    {% else %}
+                        <span class="badge bg-success mb-2 d-block">
+                            🟢 Resolved
+                        </span>
+                    {% endif %}
+                    <a href="/issues/{{ issue.id }}/"
+                       class="btn btn-sm btn-outline-primary">
+                        View Details
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">No issues found!</h4>
+        <p class="text-muted">You haven't reported any issues yet!</p>
+        <a href="/issues/report/" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Report Your First Issue
+        </a>
+    </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Enter OTP - CityFix{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card p-4 mt-5">
+            <div class="text-center mb-4">
+                <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                <h3 class="fw-bold text-primary">Enter OTP Code</h3>
+                <p class="text-muted">We sent a 6-digit code to:</p>
+                <p class="fw-bold text-primary">{{ email }}</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-clock me-2"></i>
+                    Code expires in <strong>10 minutes!</strong>
+                </div>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-lock me-1"></i>Enter 6-Digit Code
+                    </label>
+                    <input type="text"
+                        name="otp"
+                        class="form-control form-control-lg text-center"
+                        placeholder="_ _ _ _ _ _"
+                        maxlength="6"
+                        minlength="6"
+                        style="font-size: 2rem; letter-spacing: 10px;"
+                        required>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-check me-2"></i>Verify Code
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="text-muted">Didn't receive code?
+                    <a href="/users/forgot-password/" class="text-primary fw-semibold">
+                        Send again
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

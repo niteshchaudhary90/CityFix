@@ -1,0 +1,28 @@
+/* ── Hide broken icons in Recent Actions ── */
+.timeline .fas,
+.timeline .far,
+.timeline .fab,
+#recent-actions-module .addlink,
+#recent-actions-module .changelink,
+#recent-actions-module .deletelink,
+.object-history .addlink,
+.object-history .changelink,
+.object-history img {
+    display: none !important;
+}
+
+/* ── Recent Actions Clean Style ── */
+#recent-actions-module ul {
+    padding: 0 !important;
+}
+
+#recent-actions-module li {
+    padding: 8px 12px !important;
+    border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+    list-style: none !important;
+}
+
+/* ── Make Users label show as Admin Accounts ── */
+.model-user .nav-link:before {
+    content: "👑 ";
+}

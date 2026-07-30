@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>{% block title %}CityFix{% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            background: linear-gradient(135deg, #1a237e, #3949ab) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            padding: 10px 0;
+        }
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white !important;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.85) !important;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-radius: 8px;
+            padding: 6px 10px !important;
+            font-size: 14px;
+        }
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255,255,255,0.15);
+        }
+
+        /* ── Cards ── */
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+
+        /* ── Buttons ── */
+        .btn-primary {
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #3949ab, #1a237e);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(57,73,171,0.4);
+        }
+
+        /* ── Alerts ── */
+        .alert {
+            border-radius: 12px;
+            border: none;
+            font-weight: 500;
+        }
+
+        /* ── Form Controls ── */
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 10px 15px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #3949ab;
+            box-shadow: 0 0 0 3px rgba(57,73,171,0.1);
+        }
+
+        /* ── Bell Animation ── */
+        .bell-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-20deg); }
+            75% { transform: rotate(20deg); }
+        }
+
+        /* ── Page Loader ── */
+        #pageLoader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: white;
+        }
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ── Footer ── */
+        .footer {
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            color: rgba(255,255,255,0.85);
+            padding: 30px 0;
+            margin-top: auto;
+        }
+        .footer a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+        }
+        .footer a:hover { color: white; }
+
+        /* ── Notification Badge ── */
+        .notif-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 18px;
+            height: 18px;
+            background: #f44336;
+            border-radius: 50%;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            border: 2px solid #3949ab;
+        }
+
+        /* ── RESPONSIVE FIXES ── */
+
+        /* Mobile (max 576px) */
+        @media (max-width: 576px) {
+            .navbar-brand { font-size: 1.1rem; }
+            .container { padding: 0 12px; }
+            .card { border-radius: 10px; }
+            .btn { font-size: 14px; padding: 8px 16px; }
+            h1 { font-size: 1.5rem !important; }
+            h3 { font-size: 1.2rem !important; }
+            .display-4 { font-size: 2rem !important; }
+            .display-5 { font-size: 1.5rem !important; }
+            .fa-4x { font-size: 2.5em !important; }
+            .fa-3x { font-size: 2em !important; }
+            .p-5 { padding: 1.5rem !important; }
+            .p-4 { padding: 1rem !important; }
+            table { font-size: 12px; }
+            .table td, .table th { padding: 8px 6px !important; }
+        }
+
+        /* Tablet (576px - 768px) */
+        @media (max-width: 768px) {
+            .navbar-nav { padding: 10px 0; }
+            .nav-link { margin: 2px 0; }
+            .card { margin-bottom: 15px; }
+            .footer .row { text-align: center; }
+            .footer .col-md-4 { margin-bottom: 20px; }
+        }
+
+        /* Medium (768px - 992px) */
+        @media (max-width: 992px) {
+            .container { max-width: 100%; }
+        }
+
+        /* Large screens */
+        @media (min-width: 1200px) {
+            .container { max-width: 1140px; }
+        }
+
+        /* ── Table Responsive ── */
+        .table-responsive {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ── Map Responsive ── */
+        #map {
+            width: 100% !important;
+            min-height: 300px;
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f4f8; }
+        ::-webkit-scrollbar-thumb {
+            background: #3949ab;
+            border-radius: 10px;
+        }
+
+        .main-content { flex: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- Page Loader -->
+    <div id="pageLoader">
+        <div class="loader-spinner"></div>
+        <h5 class="mb-1">CityFix</h5>
+        <small>Loading...</small>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-city me-2"></i>CityFix
+            </a>
+
+            <!-- Mobile Bell + Toggle -->
+            <div class="d-flex align-items-center d-lg-none">
+                {% if user.is_authenticated %}
+                <a class="nav-link position-relative me-2"
+                   href="/notifications/">
+                    <i class="fas fa-bell text-white"></i>
+                    {% if unread_notifications > 0 %}
+                    <span class="notif-badge">
+                        {{ unread_notifications }}
+                    </span>
+                    {% endif %}
+                </a>
+                {% endif %}
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">
+                                <i class="fas fa-home me-1"></i>Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/issues/report/">
+                                <i class="fas fa-plus-circle me-1"></i>Report
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/map/">
+                                <i class="fas fa-map-marked-alt me-1"></i>Map
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/issues/my-issues/">
+                                <i class="fas fa-list me-1"></i>My Issues
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/citizen/dashboard/">
+                                <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                            </a>
+                        </li>
+                        {% if user.is_staff or user.is_superuser %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/dashboard/">
+                                <i class="fas fa-shield-alt me-1"></i>Authority
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Bell (Desktop only) -->
+                        <li class="nav-item d-none d-lg-block">
+                            <a class="nav-link position-relative px-3"
+                               href="/notifications/"
+                               id="bellIcon">
+                                <i class="fas fa-bell fa-lg
+                                   {% if unread_notifications > 0 %}bell-shake{% endif %}">
+                                </i>
+                                {% if unread_notifications > 0 %}
+                                <span class="notif-badge">
+                                    {{ unread_notifications }}
+                                </span>
+                                {% endif %}
+                            </a>
+                        </li>
+
+                        <!-- User Dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i>
+                                <span class="d-none d-md-inline">
+                                    {{ user.username }}
+                                </span>
+                                <span class="d-inline d-md-none">
+                                    Account
+                                </span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="/citizen/dashboard/">
+                                        <i class="fas fa-tachometer-alt me-2"></i>
+                                        My Dashboard
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="/citizen/edit-profile/">
+                                        <i class="fas fa-user-edit me-2"></i>
+                                        Edit Profile
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger"
+                                       href="/users/logout/">
+                                        <i class="fas fa-sign-out-alt me-2"></i>
+                                        Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/users/login/">
+                                <i class="fas fa-sign-in-alt me-1"></i>Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-light text-primary
+                                      px-3 ms-2 mt-1 mt-lg-0"
+                               href="/users/register/"
+                               style="border-radius:8px; font-weight:600;">
+                                <i class="fas fa-user-plus me-1"></i>Register
+                            </a>
+                        </li>
+                    {% endif %}
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}
+                    alert-dismissible fade show shadow-sm">
+            {% if message.tags == 'success' %}
+                <i class="fas fa-check-circle me-2"></i>
+            {% elif message.tags == 'error' %}
+                <i class="fas fa-exclamation-circle me-2"></i>
+            {% elif message.tags == 'warning' %}
+                <i class="fas fa-exclamation-triangle me-2"></i>
+            {% else %}
+                <i class="fas fa-info-circle me-2"></i>
+            {% endif %}
+            {{ message }}
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mt-4 main-content">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 col-12 mb-3">
+                    <h5 class="fw-bold text-white mb-3">
+                        <i class="fas fa-city me-2"></i>CityFix
+                    </h5>
+                    <p style="font-size:14px;">
+                        Helping communities report and resolve
+                        local issues efficiently!
+                    </p>
+                </div>
+                <div class="col-md-4 col-6 mb-3">
+                    <h6 class="fw-bold text-white mb-3">Quick Links</h6>
+                    <ul class="list-unstyled" style="font-size:14px;">
+                        <li class="mb-1">
+                            <a href="/"><i class="fas fa-home me-2"></i>Home</a>
+                        </li>
+                        <li class="mb-1">
+                            <a href="/issues/report/">
+                                <i class="fas fa-plus me-2"></i>Report Issue
+                            </a>
+                        </li>
+                        <li class="mb-1">
+                            <a href="/map/">
+                                <i class="fas fa-map me-2"></i>Issues Map
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-4 col-6 mb-3">
+                    <h6 class="fw-bold text-white mb-3">Account</h6>
+                    <ul class="list-unstyled" style="font-size:14px;">
+                        {% if user.is_authenticated %}
+                        <li class="mb-1">
+                            <a href="/citizen/dashboard/">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="mb-1">
+                            <a href="/users/logout/">
+                                <i class="fas fa-sign-out-alt me-2"></i>
+                                Logout
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="mb-1">
+                            <a href="/users/login/">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                        </li>
+                        <li class="mb-1">
+                            <a href="/users/register/">
+                                <i class="fas fa-user-plus me-2"></i>Register
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            <hr style="border-color: rgba(255,255,255,0.2);">
+            <div class="text-center" style="font-size:13px;">
+                <p class="mb-0">
+                    © 2026 CityFix — Community Issue Reporter
+                    <span class="mx-2">|</span>
+                    Made with ❤️ for better communities
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ── Page Loader ──
+        window.addEventListener('load', function() {
+            const loader = document.getElementById('pageLoader');
+            setTimeout(function() {
+                loader.style.opacity = '0';
+                loader.style.transition = 'opacity 0.5s';
+                setTimeout(() => loader.style.display = 'none', 500);
+            }, 800);
+        });
+
+        // ── Bell Shake ──
+        {% if unread_notifications > 0 %}
+        setInterval(function() {
+            const bell = document.querySelector('#bellIcon i');
+            if (bell) {
+                bell.classList.add('bell-shake');
+                setTimeout(() => bell.classList.remove('bell-shake'), 500);
+            }
+        }, 3000);
+        {% endif %}
+
+        // ── Auto hide alerts ──
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            });
+        }, 4000);
+    </script>
+
+</body>
+</html>

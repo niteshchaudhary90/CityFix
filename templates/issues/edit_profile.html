@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile - CityFix{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 mt-4">
+
+            <div class="text-center mb-4">
+                <i class="fas fa-user-edit fa-3x text-primary mb-3"></i>
+                <h3 class="fw-bold text-primary">Edit Profile</h3>
+                <p class="text-muted">Update your personal information!</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- First Name -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-user me-1"></i>First Name
+                    </label>
+                    <input type="text"
+                           name="first_name"
+                           class="form-control"
+                           value="{{ user.first_name }}"
+                           placeholder="First Name"
+                           required>
+                    <small class="text-muted">Only letters allowed!</small>
+                </div>
+
+                <!-- Last Name -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-user me-1"></i>Last Name
+                    </label>
+                    <input type="text"
+                           name="last_name"
+                           class="form-control"
+                           value="{{ user.last_name }}"
+                           placeholder="Last Name"
+                           required>
+                    <small class="text-muted">Only letters allowed!</small>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-envelope me-1"></i>Email
+                    </label>
+                    <input type="email"
+                           name="email"
+                           class="form-control"
+                           value="{{ user.email }}"
+                           placeholder="Email"
+                           required>
+                </div>
+
+                <!-- Username (read only) -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-at me-1"></i>Username
+                    </label>
+                    <input type="text"
+                           class="form-control bg-light"
+                           value="{{ user.username }}"
+                           disabled>
+                    <small class="text-muted">
+                        Username cannot be changed!
+                    </small>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                    <a href="/citizen/dashboard/"
+                       class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // Only letters for first name
+    document.querySelector('[name="first_name"]')
+        .addEventListener('input', function() {
+        this.value = this.value.replace(/[^a-zA-Z]/g, '');
+    });
+
+    // Only letters for last name
+    document.querySelector('[name="last_name"]')
+        .addEventListener('input', function() {
+        this.value = this.value.replace(/[^a-zA-Z]/g, '');
+    });
+</script>
+
+{% endblock %}

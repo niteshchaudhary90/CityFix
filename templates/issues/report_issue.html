@@ -1,0 +1,468 @@
+{% extends 'base.html' %}
+{% block title %}Report Issue - CityFix{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+    .custom-pin { background: none !important; border: none !important; }
+    .leaflet-div-icon { background: none !important; border: none !important; }
+    #map {
+        height: 400px;
+        border-radius: 12px;
+        border: 3px solid #ffc107;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .leaflet-control-layers {
+        border-radius: 10px !important;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.2) !important;
+        font-family: 'Poppins', sans-serif !important;
+        font-size: 13px !important;
+    }
+    .leaflet-control-layers-base label {
+        padding: 4px 0 !important;
+        font-weight: 500 !important;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4">
+
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                <h3 class="fw-bold text-primary">Report a Community Issue</h3>
+                <p class="text-muted">
+                    Help your community by reporting problems in your area!
+                </p>
+            </div>
+
+            <!-- Form Errors -->
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <strong>Please fix the errors below!</strong>
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- Title -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-heading me-1"></i>Issue Title
+                    </label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ form.title.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <small class="text-muted">
+                        Give a short clear title (min 5 characters)
+                    </small>
+                </div>
+
+                <!-- Category -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-tag me-1"></i>Category
+                    </label>
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ form.category.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Description -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-align-left me-1"></i>Description
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ form.description.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between mt-1">
+                        <small class="text-muted">
+                            Describe in detail (min 20 characters)
+                        </small>
+                        <small id="charCount" class="text-muted">0 chars</small>
+                    </div>
+                </div>
+
+                <!-- Photo -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-camera me-1"></i>Upload Photo
+                        <span class="text-muted fw-normal">(Optional)</span>
+                    </label>
+                    {{ form.photo }}
+                    {% if form.photo.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ form.photo.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <small class="text-muted d-block mt-1">
+                        Upload a photo of the problem (JPG, PNG)
+                    </small>
+                    <div id="imagePreview" class="mt-2 d-none">
+                        <img id="previewImg"
+                             class="img-thumbnail"
+                             style="max-height:200px; border-radius:10px;">
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-map-marker-alt me-1 text-danger"></i>
+                        Pick Location on Map
+                        <span class="text-muted fw-normal">(Optional)</span>
+                    </label>
+
+                    {{ form.latitude }}
+                    {{ form.longitude }}
+
+                    <div id="locationNotSelected"
+                         class="alert alert-warning mb-2 py-2">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Click on map to select location
+                    </div>
+
+                    <div id="locationDisplay"
+                         class="alert alert-success d-none mb-2 py-2">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Location Selected!
+                        <strong id="locationText"></strong>
+                    </div>
+
+                    <div id="map"></div>
+
+                    <button type="button"
+                            id="clearBtn"
+                            class="btn btn-outline-danger mt-2 w-100 d-none">
+                        <i class="fas fa-times me-2"></i>
+                        Clear Selected Location
+                    </button>
+
+                    <small class="text-muted mt-1 d-block">
+                        📍 Click map to place pin &nbsp;|&nbsp;
+                        🔄 Drag to adjust &nbsp;|&nbsp;
+                        🛰️ Switch map type top right
+                    </small>
+                </div>
+
+                <!-- Submit -->
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-paper-plane me-2"></i>
+                        Submit Issue Report
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// ── Image Preview ──
+document.getElementById('id_photo').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('previewImg').src = e.target.result;
+            document.getElementById('imagePreview').classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// ── Character Counter ──
+const descField = document.getElementById('id_description');
+const charCount = document.getElementById('charCount');
+if (descField) {
+    descField.addEventListener('input', function() {
+        const len = this.value.length;
+        charCount.textContent = len + ' chars';
+        charCount.className = len >= 20
+            ? 'text-success small'
+            : 'text-danger small';
+    });
+}
+
+// ── Google Maps Style Pin ──
+const googlePin = L.divIcon({
+    className: 'custom-pin',
+    html: `
+        <svg width="32" height="44"
+             viewBox="0 0 32 44"
+             xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="16" cy="42" rx="6" ry="3"
+                     fill="rgba(0,0,0,0.2)"/>
+            <path d="M16 0 C7.2 0 0 7.2 0 16
+                     C0 28 16 44 16 44
+                     C16 44 32 28 32 16
+                     C32 7.2 24.8 0 16 0 Z"
+                  fill="#e53935"
+                  stroke="white"
+                  stroke-width="2.5"/>
+            <circle cx="16" cy="16" r="7"
+                    fill="white" opacity="0.95"/>
+            <circle cx="16" cy="16" r="3.5"
+                    fill="#e53935"/>
+        </svg>`,
+    iconSize: [32, 44],
+    iconAnchor: [16, 44],
+    popupAnchor: [0, -46]
+});
+
+// ── Map Setup ──
+const map = L.map('map', {
+    doubleClickZoom: false,
+    zoomControl: true
+}).setView([27.7172, 85.3240], 14);
+
+// Better cursor like Google Maps
+document.getElementById('map').style.cursor = 'crosshair';
+// ── 4 Map Types ──
+const defaultMap = L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    { attribution: '© OpenStreetMap', maxZoom: 19 }
+);
+
+const satelliteMap = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { attribution: '© Esri Satellite', maxZoom: 19 }
+);
+
+const terrainMap = L.tileLayer(
+    'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    { attribution: '© OpenTopoMap', maxZoom: 17 }
+);
+
+const streetDetail = L.tileLayer(
+    'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+    { attribution: '© OpenStreetMap HOT', maxZoom: 19 }
+);
+
+// Default map load garcha
+defaultMap.addTo(map);
+
+// ── Layer Control ──
+const baseMaps = {
+    "🗺️ Default": defaultMap,
+    "🛰️ Satellite": satelliteMap,
+    "⛰️ Terrain": terrainMap,
+    "🔍 Street Detail": streetDetail,
+};
+
+L.control.layers(baseMaps, null, {
+    position: 'topright',
+    collapsed: false
+}).addTo(map);
+
+let marker = null;
+
+// ── Set Location ──
+function setLocation(lat, lng) {
+
+    document.getElementById('id_latitude').value = lat;
+    document.getElementById('id_longitude').value = lng;
+
+    const notSelected = document.getElementById('locationNotSelected');
+    const selected = document.getElementById('locationDisplay');
+    const text = document.getElementById('locationText');
+    const clearBtn = document.getElementById('clearBtn');
+    const mapBox = document.getElementById('map');
+
+    if (notSelected) notSelected.classList.add('d-none');
+    if (selected) selected.classList.remove('d-none');
+
+    if (text) {
+        text.innerHTML =
+            `<br><small>📍 Latitude: <b>${lat}</b><br>📍 Longitude: <b>${lng}</b></small>`;
+    }
+
+    if (mapBox) {
+        mapBox.style.border = '3px solid #28a745';
+    }
+
+    if (clearBtn) {
+        clearBtn.classList.remove('d-none');
+    }
+
+}
+
+// ── Clear Location ──
+function clearLocation() {
+
+    // Remove marker from map
+    if (marker) {
+        map.removeLayer(marker);
+        marker = null;
+    }
+
+    // Clear hidden latitude & longitude
+    document.getElementById('id_latitude').value = '';
+    document.getElementById('id_longitude').value = '';
+
+    // Reset UI safely
+    const notSelected = document.getElementById('locationNotSelected');
+    const selected = document.getElementById('locationDisplay');
+    const clearBtn = document.getElementById('clearBtn');
+    const mapBox = document.getElementById('map');
+
+    if (selected) selected.classList.add('d-none');
+    if (notSelected) notSelected.classList.remove('d-none');
+
+    if (mapBox) {
+        mapBox.style.border = '3px solid #ffc107';
+    }
+
+    if (clearBtn) {
+        clearBtn.classList.add('d-none');
+    }
+
+}
+
+// ── Create Marker ──
+function createMarker(latlng) {
+    marker = L.marker(latlng, {
+        icon: googlePin,
+        draggable: true,
+        riseOnHover: true
+    }).addTo(map);
+
+    marker.bindPopup(
+        '<div style="text-align:center;padding:5px;min-width:150px;">' +
+        '<b style="color:#e53935;">📍 Location Pinned!</b><br>' +
+        '<small style="color:#666;">Drag pin to adjust</small>' +
+        '</div>'
+    ).openPopup();
+
+    marker.on('drag', function() {
+        const pos = marker.getLatLng();
+        setLocation(pos.lat.toFixed(6), pos.lng.toFixed(6));
+    });
+
+    marker.on('dragend', function() {
+        const pos = marker.getLatLng();
+        setLocation(pos.lat.toFixed(6), pos.lng.toFixed(6));
+        marker.bindPopup(
+            '<div style="text-align:center;padding:5px;min-width:150px;">' +
+            '<b style="color:#4caf50;">✅ Location Updated!</b><br>' +
+            '<small style="color:#666;">Lat: ' + pos.lat.toFixed(4) +
+            ', Lng: ' + pos.lng.toFixed(4) + '</small>' +
+            '</div>'
+        ).openPopup();
+    });
+    // Remove marker when clicked
+marker.on('click', function (e) {
+    L.DomEvent.stopPropagation(e); // Prevent map click
+    clearLocation();
+});
+}
+
+// ── Map Click ──
+map.on('click', function(e) {
+    console.log("Map clicked");
+
+    const lat = e.latlng.lat.toFixed(6);
+    const lng = e.latlng.lng.toFixed(6);
+
+    setLocation(lat, lng);
+
+    if (marker) {
+        marker.setLatLng(e.latlng);
+        marker.openPopup();
+    } else {
+        createMarker(e.latlng);
+    }
+
+
+});
+
+// ── Clear Button ──
+document.getElementById('clearBtn').addEventListener('click', clearLocation);
+
+// ── My Location Button ──
+const myLocBtn = L.control({position: 'topleft'});
+myLocBtn.onAdd = function() {
+    const btn = L.DomUtil.create('button', '');
+    btn.innerHTML = '📍 My Location';
+    btn.style.cssText = [
+        'background:linear-gradient(135deg,#1a237e,#3949ab)',
+        'color:white',
+        'border:none',
+        'padding:8px 14px',
+        'border-radius:8px',
+        'cursor:pointer',
+        'font-size:13px',
+        'font-weight:600',
+        'margin:10px',
+        'box-shadow:0 3px 10px rgba(0,0,0,0.3)',
+        'font-family:Poppins,sans-serif'
+    ].join(';');
+
+    L.DomEvent.on(btn, 'click', function(e) {
+        L.DomEvent.stopPropagation(e);
+        L.DomEvent.preventDefault(e);
+
+        if (!navigator.geolocation) {
+            alert('Browser supports not location!');
+            return;
+        }
+
+        btn.innerHTML = '⏳ Finding...';
+        btn.style.background = '#ff9800';
+
+        navigator.geolocation.getCurrentPosition(
+            function(pos) {
+                const lat = pos.coords.latitude.toFixed(6);
+                const lng = pos.coords.longitude.toFixed(6);
+                const latlng = L.latLng(lat, lng);
+
+                map.flyTo(latlng, 17, {animate: true, duration: 1.5});
+                setLocation(lat, lng);
+
+                if (marker) {
+                    marker.setLatLng(latlng);
+                    marker.openPopup();
+                } else {
+                    createMarker(latlng);
+                }
+
+                btn.innerHTML = '✅ Found!';
+                btn.style.background = '#4caf50';
+                setTimeout(function() {
+                    btn.innerHTML = '📍 My Location';
+                    btn.style.background =
+                        'linear-gradient(135deg,#1a237e,#3949ab)';
+                }, 2500);
+            },
+            function() {
+                btn.innerHTML = '📍 My Location';
+                btn.style.background =
+                    'linear-gradient(135deg,#1a237e,#3949ab)';
+                alert('Location denied!\nPlease allow location in browser.');
+            }
+        );
+    });
+    return btn;
+};
+myLocBtn.addTo(map);
+</script>
+
+{% endblock %}

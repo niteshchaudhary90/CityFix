@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% block title %}{{ issue.title }} - CityFix{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card p-4 mb-4">
+
+            <!-- Back button + Delete -->
+            <div class="mb-3 d-flex justify-content-between">
+                <a href="/issues/my-issues/"
+                   class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i>Back to My Issues
+                </a>
+                {% if issue.reported_by == request.user and issue.status == 'pending' %}
+                <a href="/issues/{{ issue.id }}/delete/"
+                   class="btn btn-danger btn-sm">
+                    <i class="fas fa-trash me-1"></i>Delete Issue
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Issue Title & Status -->
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h3 class="fw-bold text-primary">{{ issue.title }}</h3>
+                {% if issue.status == 'pending' %}
+                    <span class="badge bg-danger fs-6">🔴 Pending</span>
+                {% elif issue.status == 'in_progress' %}
+                    <span class="badge bg-warning text-dark fs-6">
+                        🟡 In Progress
+                    </span>
+                {% else %}
+                    <span class="badge bg-success fs-6">🟢 Resolved</span>
+                {% endif %}
+            </div>
+
+            <!-- Issue Info -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <p class="mb-1">
+                        <i class="fas fa-tag text-primary me-2"></i>
+                        <strong>Category:</strong> {{ issue.category }}
+                    </p>
+                    <p class="mb-1">
+                        <i class="fas fa-user text-primary me-2"></i>
+                        <strong>Reported by:</strong>
+                        {{ issue.reported_by.get_full_name|default:issue.reported_by.username }}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-1">
+                        <i class="fas fa-calendar text-primary me-2"></i>
+                        <strong>Date:</strong>
+                        {{ issue.created_at|date:"F d, Y" }}
+                    </p>
+                    <p class="mb-1">
+                        <i class="fas fa-clock text-primary me-2"></i>
+                        <strong>Time:</strong>
+                        {{ issue.created_at|time:"h:i A" }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+                <h5 class="fw-bold">
+                    <i class="fas fa-align-left me-2"></i>Description
+                </h5>
+                <p class="text-muted">{{ issue.description }}</p>
+            </div>
+
+            <!-- Photo (Before) -->
+            {% if issue.photo %}
+            <div class="mb-3">
+                <h5 class="fw-bold">
+                    <i class="fas fa-image me-2"></i>
+                    {% if issue.status == 'resolved' %}
+                        🔴 Before Fix Photo
+                    {% else %}
+                        Photo
+                    {% endif %}
+                </h5>
+                <img src="{{ issue.photo.url }}"
+                     class="img-fluid rounded"
+                     style="max-height: 400px; width:100%; object-fit:cover;">
+            </div>
+            {% endif %}
+
+            <!-- ✅ Before vs After Resolution Proof (NEW!) -->
+            {% for update in status_updates %}
+                {% if update.resolution_photo %}
+                <div class="card p-4 mb-4"
+                     style="border-left: 5px solid #4caf50; background:#f1f8e9;">
+                    <h5 class="fw-bold text-success mb-3">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Resolution Proof 🟢
+                    </h5>
+                    <div class="row">
+                        {% if issue.photo %}
+                        <div class="col-md-6 mb-3">
+                            <p class="fw-semibold text-danger mb-2">
+                                🔴 Before Fix:
+                            </p>
+                            <img src="{{ issue.photo.url }}"
+                                 class="img-fluid rounded"
+                                 style="height:200px; width:100%; object-fit:cover;">
+                        </div>
+                        {% endif %}
+                        <div class="col-md-6 mb-3">
+                            <p class="fw-semibold text-success mb-2">
+                                🟢 After Fix:
+                            </p>
+                            <img src="{{ update.resolution_photo.url }}"
+                                 class="img-fluid rounded"
+                                 style="height:200px; width:100%; object-fit:cover;">
+                        </div>
+                    </div>
+                    {% if update.note %}
+                    <div class="alert alert-success mt-2 mb-0">
+                        <i class="fas fa-comment me-2"></i>
+                        <strong>Authority Note:</strong> {{ update.note }}
+                    </div>
+                    {% endif %}
+                    <small class="text-muted mt-2 d-block">
+                        <i class="fas fa-calendar me-1"></i>
+                        Resolved on: {{ update.timestamp|date:"F d, Y h:i A" }}
+                    </small>
+                </div>
+                {% endif %}
+            {% endfor %}
+
+            <!-- Map -->
+            {% if issue.latitude and issue.longitude %}
+            <div class="mb-3">
+                <h5 class="fw-bold">
+                    <i class="fas fa-map-marker-alt me-2"></i>Location
+                </h5>
+                <div id="detailMap"
+                     style="height:300px; border-radius:10px;">
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Status Updates Timeline -->
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h5 class="fw-bold text-primary mb-4">
+                <i class="fas fa-history me-2"></i>Status History
+            </h5>
+
+            {% if status_updates %}
+                {% for update in status_updates %}
+                <div class="d-flex mb-3">
+                    <div class="me-3">
+                        {% if update.new_status == 'pending' %}
+                            <div class="rounded-circle bg-danger"
+                                 style="width:12px;height:12px;margin-top:5px;">
+                            </div>
+                        {% elif update.new_status == 'in_progress' %}
+                            <div class="rounded-circle bg-warning"
+                                 style="width:12px;height:12px;margin-top:5px;">
+                            </div>
+                        {% else %}
+                            <div class="rounded-circle bg-success"
+                                 style="width:12px;height:12px;margin-top:5px;">
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-semibold">
+                            {% if update.new_status == 'pending' %}
+                                🔴 Pending
+                            {% elif update.new_status == 'in_progress' %}
+                                🟡 In Progress
+                            {% else %}
+                                🟢 Resolved
+                            {% endif %}
+                        </p>
+                        {% if update.note %}
+                            <p class="text-muted small mb-0">{{ update.note }}</p>
+                        {% endif %}
+                        {% if update.resolution_photo %}
+                            <small class="text-success">
+                                <i class="fas fa-camera me-1"></i>
+                                Resolution photo added ✅
+                            </small>
+                        {% endif %}
+                        <small class="text-muted d-block">
+                            {{ update.timestamp|date:"M d, Y h:i A" }}
+                        </small>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted text-center">
+                    <i class="fas fa-clock me-1"></i>
+                    No updates yet. Your issue is being reviewed!
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if issue.latitude and issue.longitude %}
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const lat = {{ issue.latitude }};
+    const lng = {{ issue.longitude }};
+    const map = L.map('detailMap').setView([lat, lng], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    L.marker([lat, lng]).addTo(map)
+        .bindPopup('📍 {{ issue.title }}').openPopup();
+</script>
+{% endif %}
+
+{% endblock %}

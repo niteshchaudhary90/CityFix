@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% block title %}Manage Issue - CityFix{% endblock %}
+
+{% block content %}
+<div class="row">
+
+    <!-- Issue Details -->
+    <div class="col-md-8">
+        <div class="card p-4 mb-4">
+
+            <!-- Back Button -->
+            <div class="mb-3">
+                <a href="/dashboard/"
+                   class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+
+            <!-- Title & Status -->
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h3 class="fw-bold text-primary">{{ issue.title }}</h3>
+                {% if issue.status == 'pending' %}
+                    <span class="badge bg-danger fs-6">🔴 Pending</span>
+                {% elif issue.status == 'in_progress' %}
+                    <span class="badge bg-warning text-dark fs-6">
+                        🟡 In Progress
+                    </span>
+                {% else %}
+                    <span class="badge bg-success fs-6">🟢 Resolved</span>
+                {% endif %}
+            </div>
+
+            <!-- Issue Info -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <p class="mb-2">
+                        <i class="fas fa-tag text-primary me-2"></i>
+                        <strong>Category:</strong> {{ issue.category }}
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-user text-primary me-2"></i>
+                        <strong>Reported by:</strong>
+                        {{ issue.reported_by.get_full_name|default:issue.reported_by.username }}
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-envelope text-primary me-2"></i>
+                        <strong>Email:</strong>
+                        {{ issue.reported_by.email }}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-2">
+                        <i class="fas fa-calendar text-primary me-2"></i>
+                        <strong>Date:</strong>
+                        {{ issue.created_at|date:"F d, Y" }}
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-clock text-primary me-2"></i>
+                        <strong>Time:</strong>
+                        {{ issue.created_at|time:"h:i A" }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+                <h5 class="fw-bold">
+                    <i class="fas fa-align-left me-2"></i>Description
+                </h5>
+                <p class="text-muted p-3 bg-light rounded">
+                    {{ issue.description }}
+                </p>
+            </div>
+
+            <!-- Photo -->
+            {% if issue.photo %}
+            <div class="mb-3">
+                <h5 class="fw-bold">
+                    <i class="fas fa-image me-2"></i>Photo Evidence
+                </h5>
+                <img src="{{ issue.photo.url }}"
+                     class="img-fluid rounded"
+                     style="max-height:400px; width:100%; object-fit:cover;">
+            </div>
+            {% endif %}
+
+            <!-- Map -->
+            {% if issue.latitude and issue.longitude %}
+            <div class="mb-3">
+                <h5 class="fw-bold">
+                    <i class="fas fa-map-marker-alt me-2"></i>Location
+                </h5>
+                <div id="issueMap"
+                     style="height:300px; border-radius:10px;">
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Update Status Panel -->
+    <div class="col-md-4">
+
+        <!-- Update Status Card -->
+        <div class="card p-4 mb-4">
+            <h5 class="fw-bold text-primary mb-3">
+                <i class="fas fa-edit me-2"></i>Update Status
+            </h5>
+
+            <form method="POST"
+                  action="/dashboard/issue/{{ issue.id }}/update/"
+                  enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- Status Select -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">New Status</label>
+                    <select name="status" class="form-select" id="statusSelect">
+                        <option value="pending"
+                            {% if issue.status == 'pending' %}selected{% endif %}>
+                            🔴 Pending
+                        </option>
+                        <option value="in_progress"
+                            {% if issue.status == 'in_progress' %}selected{% endif %}>
+                            🟡 In Progress
+                        </option>
+                        <option value="resolved"
+                            {% if issue.status == 'resolved' %}selected{% endif %}>
+                            🟢 Resolved
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Official Note -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Official Note
+                        <span class="text-muted fw-normal">(Optional)</span>
+                    </label>
+                    <textarea name="note" class="form-control" rows="3"
+                              placeholder="Add official note..."></textarea>
+                </div>
+
+                <!-- Resolution Photo -->
+                <div class="mb-3" id="resolutionPhotoSection">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-camera me-1"></i>
+                        Resolution Photo
+                        <span class="text-muted fw-normal">
+                            
+                        </span>
+                    </label>
+                    <input type="file" name="resolution_photo"
+                           class="form-control" accept="image/*"
+                           id="resolutionPhotoInput">
+                    <small class="text-muted">
+                       
+                    </small>
+                    <!-- Preview -->
+                    <div id="resPhotoPreview" class="mt-2 d-none">
+                        <img id="resPreviewImg" src=""
+                             class="img-thumbnail"
+                             style="max-height:150px;">
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Update Status
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Status History -->
+        <div class="card p-4">
+            <h5 class="fw-bold text-primary mb-3">
+                <i class="fas fa-history me-2"></i>Status History
+            </h5>
+            {% if status_updates %}
+                {% for update in status_updates %}
+                <div class="d-flex mb-3">
+                    <div class="me-3">
+                        {% if update.new_status == 'pending' %}
+                            <div class="rounded-circle bg-danger"
+                                 style="width:12px;height:12px;margin-top:5px;">
+                            </div>
+                        {% elif update.new_status == 'in_progress' %}
+                            <div class="rounded-circle bg-warning"
+                                 style="width:12px;height:12px;margin-top:5px;">
+                            </div>
+                        {% else %}
+                            <div class="rounded-circle bg-success"
+                                 style="width:12px;height:12px;margin-top:5px;">
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-semibold">
+                            {% if update.new_status == 'pending' %}
+                                🔴 Pending
+                            {% elif update.new_status == 'in_progress' %}
+                                🟡 In Progress
+                            {% else %}
+                                🟢 Resolved
+                            {% endif %}
+                        </p>
+                        {% if update.note %}
+                            <p class="text-muted small mb-0">{{ update.note }}</p>
+                        {% endif %}
+                        {% if update.resolution_photo %}
+                            <small class="text-success">
+                                <i class="fas fa-camera me-1"></i>
+                                Resolution photo added ✅
+                            </small>
+                        {% endif %}
+                        <small class="text-muted d-block">
+                            {{ update.timestamp|date:"M d, Y h:i A" }}
+                        </small>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted text-center">
+                    <i class="fas fa-clock me-1"></i>No updates yet.
+                </p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% if issue.latitude and issue.longitude %}
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const lat = {{ issue.latitude }};
+    const lng = {{ issue.longitude }};
+    const map = L.map('issueMap').setView([lat, lng], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    L.marker([lat, lng]).addTo(map)
+        .bindPopup('📍 {{ issue.title }}').openPopup();
+</script>
+{% endif %}
+
+<script>
+// Highlight resolution photo section when Resolved selected
+document.getElementById('statusSelect').addEventListener('change', function() {
+    const section = document.getElementById('resolutionPhotoSection');
+    if (this.value === 'resolved') {
+        section.style.border = '2px solid #4caf50';
+        section.style.padding = '10px';
+        section.style.borderRadius = '8px';
+        section.style.background = '#f1f8e9';
+    } else {
+        section.style.border = 'none';
+        section.style.padding = '0';
+        section.style.background = 'transparent';
+    }
+});
+
+// Photo preview
+document.getElementById('resolutionPhotoInput').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('resPreviewImg').src = e.target.result;
+            document.getElementById('resPhotoPreview').classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+
+{% endblock %}
