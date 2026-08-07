@@ -66,32 +66,46 @@ cityfix_app/
 
 Clone the repository
 
+```choose path
+1. cd Desktop 
+```
+
+``` 2. dir```
+
+OR
+
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_LINK
+2. git clone YOUR_GITHUB_REPOSITORY_LINK
 ```
 
 Go into project
 
 ```bash
-cd cityfix_app
+3. cd Cityfix
 ```
+ again enter 
+ 4. code . ``` visible code in your vs code ```
+ 
+ 5. python -m venv venv
+
+ 6.  venv\Scripts\activate
 
 Install packages
 
 ```bash
-pip install -r requirements.txt
+7. pip install -r requirements.txt
 ```
 
 Run migrations
 
 ```bash
-python manage.py migrate
+8. python manage.py migrate
 ```
 
 Run server
 
 ```bash
-python manage.py runserver
+9. python manage.py runserver
 ```
 
 Open
