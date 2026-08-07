@@ -102,12 +102,6 @@ http://127.0.0.1:8000
 
 ---
 
-## 📸 Screenshots
-
-Screenshots will be added soon.
-
----
-
 ## 👨‍💻 Developed By
 
 ** Nitesh chaudhary **
