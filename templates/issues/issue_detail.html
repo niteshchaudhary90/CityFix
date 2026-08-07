@@ -21,19 +21,49 @@
             </div>
 
             <!-- Issue Title & Status -->
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <h3 class="fw-bold text-primary">{{ issue.title }}</h3>
-                {% if issue.status == 'pending' %}
-                    <span class="badge bg-danger fs-6">🔴 Pending</span>
-                {% elif issue.status == 'in_progress' %}
-                    <span class="badge bg-warning text-dark fs-6">
-                        🟡 In Progress
-                    </span>
-                {% else %}
-                    <span class="badge bg-success fs-6">🟢 Resolved</span>
-                {% endif %}
-            </div>
+<div class="d-flex justify-content-between align-items-start mb-3">
 
+    <div>
+        <h3 class="fw-bold text-primary">{{ issue.title }}</h3>
+
+        <div class="mt-2">
+            {% if issue.approval_status == 'pending' %}
+                <span class="badge bg-warning text-dark">
+                    ⏳ Waiting for Authority Approval
+                </span>
+
+            {% elif issue.approval_status == 'approved' %}
+                <span class="badge bg-success">
+                    ✅ Approved by Authority
+                </span>
+
+            {% elif issue.approval_status == 'rejected' %}
+                <span class="badge bg-danger">
+                    ❌ Rejected by Authority
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div>
+        {% if issue.status == 'pending' %}
+            <span class="badge bg-danger fs-6">
+                🔴 Pending
+            </span>
+
+        {% elif issue.status == 'in_progress' %}
+            <span class="badge bg-warning text-dark fs-6">
+                🟡 In Progress
+            </span>
+
+        {% else %}
+            <span class="badge bg-success fs-6">
+                🟢 Resolved
+            </span>
+        {% endif %}
+    </div>
+
+</div>
             <!-- Issue Info -->
             <div class="row mb-3">
                 <div class="col-md-6">

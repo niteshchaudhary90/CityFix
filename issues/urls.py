@@ -22,6 +22,8 @@ urlpatterns = [
     path('dashboard/', views.authority_dashboard_view, name='authority_dashboard'),
     path('dashboard/issue/<int:issue_id>/', views.authority_issue_detail_view, name='authority_issue_detail'),
     path('dashboard/issue/<int:issue_id>/update/', views.update_issue_status_view, name='update_issue_status'),
+    path('dashboard/issue/<int:issue_id>/approve/', views.approve_issue_view, name='approve_issue'),
+path('dashboard/issue/<int:issue_id>/reject/', views.reject_issue_view, name='reject_issue'),
 
     # Notifications
     path('notifications/', views.notifications_view, name='notifications'),

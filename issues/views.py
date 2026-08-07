@@ -35,6 +35,7 @@ def report_issue_view(request):
             issue = form.save(commit=False)
             issue.reported_by = request.user
             issue.status = 'pending'
+            issue.approval_status = 'pending'
             issue.save()
             messages.success(request, '✅ Issue reported successfully!')
             return redirect('issues:my_issues')
@@ -285,6 +286,31 @@ def update_issue_status_view(request, issue_id):
 
 
 # ── Authority Issue Detail ──
+@login_required
+@user_passes_test(is_staff)
+def approve_issue_view(request, issue_id):
+    issue = get_object_or_404(Issue, id=issue_id)
+
+    issue.approval_status = 'approved'
+    issue.save()
+
+    messages.success(request, "✅ Issue approved successfully!")
+
+    return redirect('issues:authority_dashboard')
+
+
+@login_required
+@user_passes_test(is_staff)
+def reject_issue_view(request, issue_id):
+    issue = get_object_or_404(Issue, id=issue_id)
+
+    issue.approval_status = 'rejected'
+    issue.save()
+
+    messages.success(request, "❌ Issue rejected!")
+
+    return redirect('issues:authority_dashboard')
+
 @login_required
 @user_passes_test(is_staff)
 def authority_issue_detail_view(request, issue_id):

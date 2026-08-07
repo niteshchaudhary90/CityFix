@@ -109,83 +109,170 @@
 </div>
 
 <div class="row">
-    <!-- Issues Table -->
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header bg-white p-3">
-                <h5 class="fw-bold mb-0">
-                    <i class="fas fa-list me-2 text-primary"></i>
-                    All Issues
-                    <span class="badge bg-primary ms-2">{{ issues|length }}</span>
-                </h5>
-            </div>
-            <div class="card-body p-0">
-                {% if issues %}
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead style="background:#f8f9fa;">
-                            <tr>
-                                <th class="p-3">#</th>
-                                <th class="p-3">Title</th>
-                                <th class="p-3">Category</th>
-                                <th class="p-3">Citizen</th>
-                                <th class="p-3">Date</th>
-                                <th class="p-3">Status</th>
-                                <th class="p-3">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for issue in issues %}
-                            <tr>
-                                <td class="p-3">{{ forloop.counter }}</td>
-                                <td class="p-3">
-                                    <strong>{{ issue.title }}</strong>
-                                    {% if issue.photo %}
+<!-- Issues Table -->
+<div class="col-md-8">
+    <div class="card">
+        <div class="card-header bg-white p-3">
+            <h5 class="fw-bold mb-0">
+                <i class="fas fa-list me-2 text-primary"></i>
+                All Issues
+                <span class="badge bg-primary ms-2">{{ issues|length }}</span>
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if issues %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0">
+
+                    <thead style="background:#f8f9fa;">
+                        <tr>
+                            <th class="p-3">#</th>
+                            <th class="p-3">Title</th>
+                            <th class="p-3">Category</th>
+                            <th class="p-3">Citizen</th>
+                            <th class="p-3">Date</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Approval</th>
+                            <th class="p-3">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for issue in issues %}
+
+                        <tr>
+
+                            <td class="p-3">{{ forloop.counter }}</td>
+
+                            <td class="p-3">
+                                <strong>{{ issue.title }}</strong>
+
+                                {% if issue.photo %}
                                     <i class="fas fa-image text-muted ms-1"></i>
-                                    {% endif %}
-                                    {% if issue.latitude %}
+                                {% endif %}
+
+                                {% if issue.latitude %}
                                     <i class="fas fa-map-marker-alt text-danger ms-1"></i>
-                                    {% endif %}
-                                </td>
-                                <td class="p-3">
-                                    <span class="badge bg-secondary">{{ issue.category }}</span>
-                                </td>
-                                <td class="p-3">
-                                    {{ issue.reported_by.get_full_name|default:issue.reported_by.username }}
-                                </td>
-                                <td class="p-3">
-                                    <small>{{ issue.created_at|date:"M d, Y" }}</small>
-                                </td>
-                                <td class="p-3">
-                                    {% if issue.status == 'pending' %}
-                                        <span class="badge bg-danger">🔴 Pending</span>
-                                    {% elif issue.status == 'in_progress' %}
-                                        <span class="badge bg-warning text-dark">🟡 In Progress</span>
-                                    {% else %}
-                                        <span class="badge bg-success">🟢 Resolved</span>
-                                    {% endif %}
-                                </td>
-                                <td class="p-3">
-                                    <a href="/dashboard/issue/{{ issue.id }}/"
-                                       class="btn btn-sm btn-primary">
-                                        <i class="fas fa-edit me-1"></i>Manage
-                                    </a>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% else %}
-                <div class="text-center py-5">
-                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-                    <h5 class="text-muted">No issues found!</h5>
-                </div>
-                {% endif %}
+                                {% endif %}
+                            </td>
+
+                            <td class="p-3">
+                                <span class="badge bg-secondary">
+                                    {{ issue.category }}
+                                </span>
+                            </td>
+
+                            <td class="p-3">
+                                {{ issue.reported_by.get_full_name|default:issue.reported_by.username }}
+                            </td>
+
+                            <td class="p-3">
+                                <small>{{ issue.created_at|date:"M d, Y" }}</small>
+                            </td>
+
+                            <!-- Status -->
+                            <td class="p-3">
+
+                                {% if issue.status == 'pending' %}
+
+                                    <span class="badge bg-danger">
+                                        🔴 Pending
+                                    </span>
+
+                                {% elif issue.status == 'in_progress' %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        🟡 In Progress
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-success">
+                                        🟢 Resolved
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Approval -->
+                            <td class="p-3">
+
+                                {% if issue.approval_status == 'pending' %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+
+                                {% elif issue.approval_status == 'approved' %}
+
+                                    <span class="badge bg-success">
+                                        Approved
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger">
+                                        Rejected
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Action -->
+                            <td class="p-3">
+
+                                <a href="/dashboard/issue/{{ issue.id }}/"
+                                   class="btn btn-primary btn-sm mb-1">
+                                    Manage
+                                </a>
+
+                                {% if issue.approval_status == 'pending' %}
+
+                                <br>
+
+                                <a href="{% url 'issues:approve_issue' issue.id %}"
+                                   class="btn btn-success btn-sm mt-1">
+                                    ✅ Approve
+                                </a>
+
+                                <a href="{% url 'issues:reject_issue' issue.id %}"
+                                   class="btn btn-danger btn-sm mt-1">
+                                    ❌ Reject
+                                </a>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
             </div>
+
+            {% else %}
+
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No issues found!</h5>
+            </div>
+
+            {% endif %}
+
         </div>
     </div>
-
+</div>
     <!-- Recent Activity -->
     <div class="col-md-4">
         <div class="card p-4">
