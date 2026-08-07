@@ -65,6 +65,8 @@ cityfix_app/
 ## ⚙ Installation
 
 Clone the repository
+  
+   copy that green colour code then follow this steps
 
 ```choose path
 1. cd Desktop 
