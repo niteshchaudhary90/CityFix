@@ -122,7 +122,7 @@ http://127.0.0.1:8000
 
 ** Nitesh chaudhary **
 
-BCA 6th semester Final Year Project
+BCA 6th semester Final Project
 
 ---
 
